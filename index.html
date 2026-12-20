@@ -1,1 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoInsight — Automated Data Analysis & Instant Report Generator</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
 
+  <!-- Navigation Bar -->
+  <header class="navbar no-print">
+    <div class="container nav-inner">
+      <div class="brand">
+        <span class="brand-badge">AI</span>
+        <div>
+          <h1>AutoInsight</h1>
+          <p>Zero-Code Data Analysis &amp; Instant Report Portal</p>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button type="button" class="btn btn-outline" id="loadSampleBtn">Load Sample Data</button>
+        <button type="button" class="btn btn-primary" id="printReportBtn" disabled>Download / Print PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Input Panel -->
+    <section class="card no-print" id="inputSection">
+      <div class="section-head">
+        <h2>1. Report Details &amp; Data Input</h2>
+        <p>Apni report ki details bharein, rows add karein ya CSV file upload karein — bina kisi coding ke complete report ready ho jayegi.</p>
+      </div>
+
+      <div class="meta-grid">
+        <div class="form-group">
+          <label for="reportTitle">Report Title *</label>
+          <input type="text" id="reportTitle" value="Quarterly Sales Performance Analysis" placeholder="e.g. Monthly Sales Report" />
+        </div>
+        <div class="form-group">
+          <label for="organization">Organization / Department</label>
+          <input type="text" id="organization" value="Shri Krishna University, Chhatarpur" placeholder="School, Shop or Office name" />
+        </div>
+        <div class="form-group">
+          <label for="authorName">Prepared By (Name) *</label>
+          <input type="text" id="authorName" value="Surya Pratap Singh" placeholder="Your full name" />
+        </div>
+        <div class="form-group">
+          <label for="reportCategory">Category</label>
+          <select id="reportCategory">
+            <option value="Business & Sales">Business &amp; Sales</option>
+            <option value="Education & Marks">Education &amp; Marks</option>
+            <option value="Field Survey">Field Survey</option>
+            <option value="Finance & Budget">Finance &amp; Budget</option>
+            <option value="General Analysis">General Analysis</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- CSV Upload Box -->
+      <div class="upload-bar">
+        <div>
+          <strong>Option A: Upload CSV File</strong>
+          <span class="muted">(.csv file with header row)</span>
+        </div>
+        <input type="file" id="csvFileInput" accept=".csv,text/csv" />
+      </div>
+
+      <!-- Manual Data Entry -->
+      <div class="manual-head">
+        <strong>Option B: Enter / Edit Data Manually</strong>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm btn-outline" id="addColBtn">+ Add Column</button>
+          <button type="button" class="btn btn-sm btn-outline" id="addRowBtn">+ Add Row</button>
+          <button type="button" class="btn btn-sm btn-danger" id="clearDataBtn">Clear All</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="dataInputTable" class="editable-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div id="errorBanner" class="error-banner hidden"></div>
+
+      <div class="analyze-bar">
+        <button type="button" class="btn btn-lg btn-primary" id="analyzeBtn">
+          ⚡ Generate Complete Analysis &amp; Report
+        </button>
+        <span class="privacy-note">🔒 100% Browser-Side Processing — Aapka data kahin upload nahi hota.</span>
+      </div>
+    </section>
+
+    <!-- Output Report Panel -->
+    <section id="reportSection" class="report-container hidden">
+
+      <div class="report-header">
+        <div>
+          <span class="report-tag" id="outCategory">Business &amp; Sales</span>
+          <h2 id="outTitle">Report Title</h2>
+          <p id="outOrg" class="muted">Organization</p>
+        </div>
+        <div class="report-meta-right">
+          <p><strong>Prepared By:</strong> <span id="outAuthor"></span></p>
+          <p><strong>Generated On:</strong> <span id="outDate"></span></p>
+          <p><strong>Total Records:</strong> <span id="outTotalRows">0</span></p>
+        </div>
+      </div>
+
+      <!-- Overview KPI Cards -->
+      <div class="kpi-grid" id="overviewKpis"></div>
+
+      <!-- Executive Narrative Summary -->
+      <div class="card report-card">
+        <h3>Executive Summary (Auto-Generated Insights)</h3>
+        <ul id="narrativeList" class="narrative-list"></ul>
+      </div>
+
+      <!-- Interactive Charts -->
+      <div class="card report-card">
+        <h3>Visual Analytics &amp; Auto-Selected Charts</h3>
+        <div id="chartsGrid" class="charts-grid"></div>
+      </div>
+
+      <!-- Detailed Column Statistics Table -->
+      <div class="card report-card">
+        <h3>Detailed Statistical Summary Table</h3>
+        <div class="table-wrap">
+          <table class="data-table" id="statsSummaryTable">
+            <thead>
+              <tr>
+                <th>Column Name</th>
+                <th>Detected Type</th>
+                <th>Valid</th>
+                <th>Missing</th>
+                <th>Sum</th>
+                <th>Mean</th>
+                <th>Median</th>
+                <th>Min</th>
+                <th>Max</th>
+                <th>Std Dev</th>
+                <th>Outliers (IQR)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Categorical Breakdown -->
+      <div class="card report-card" id="categoricalCard">
+        <h3>Categorical Frequency Breakdown</h3>
+        <div id="categoricalGrid" class="cat-grid"></div>
+      </div>
+
+      <footer class="report-footer">
+        <p>Generated automatically by <strong>AutoInsight</strong> • MCA 3rd Semester Minor Project • Shri Krishna University, Chhatarpur (M.P.)</p>
+      </footer>
+    </section>
+
+  </main>
+
+  <script src="analytics.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
